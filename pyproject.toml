@@ -40,7 +40,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # The LiteLLM provider: Bedrock, Vertex AI, Azure and other providers by provider/model ID.
-litellm = ["litellm>=1.97.0,<1.106.0"]
+litellm = ["litellm>=1.97.0,<1.113.0"]
 
 [project.urls]
 # Inherited source provenance (Mendicant is a Mitsu fork; MIT license and
