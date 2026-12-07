@@ -1,0 +1,61 @@
+name: Release build
+
+# FR-10.09: publication requires explicit maintainer approval. This
+# workflow only builds and smoke-tests release artifacts; it never
+# uploads. The `release` environment is expected to carry a protection
+# rule that mandates reviewer approval before any run, and the final
+# publication step is a manual maintainer action documented in
+# docs/mendicant/releasing.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or commit to build (must match version.txt intent)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install build
+
+      - name: Verify suite is green at this ref (from a checkout build)
+        run: |
+          pip install pytest pytest-asyncio pgserver psutil
+          mkdir -p /tmp/mendicant-xdg-runtime
+          XDG_RUNTIME_DIR=/tmp/mendicant-xdg-runtime python -m pytest tests/ -q
+
+      - name: Build release artifacts with provenance (FR-10.03)
+        run: python3 scripts/release/build.py
+
+      - name: Clean-install smoke from the built wheel (FR-10.07)
+        run: |
+          tmp=$(mktemp -d)
+          pip install --target "$tmp" dist/*.whl --no-deps
+          PYTHONPATH="$tmp" python -c "import mitsu; from mitsu.__main__ import main; print('import ok')"
+          PYTHONPATH="$tmp" python -m mitsu admin --help > /dev/null
+          echo "clean-install smoke ok"
+
+      - name: Publish artifacts (checksums + provenance) as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mendicant-release-${{ inputs.ref }}
+          path: dist/
+          if-no-files-found: error

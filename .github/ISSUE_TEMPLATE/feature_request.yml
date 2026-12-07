@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest an idea for Mendicant.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion. Keep in mind Mendicant exists for
+        **authorized** security work only: proposals that add offensive
+        capability against non-consenting targets, or that weaken
+        approval gates, evidence integrity, or engagement isolation,
+        will not be accepted.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem would this solve? Who benefits?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the change and how it stays consistent with the authorized-use constraints.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

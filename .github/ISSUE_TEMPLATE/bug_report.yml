@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in Mendicant is not working as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Do not include credentials, real assessment data, engagement
+        scopes, or unauthorized target information in this report.**
+        Replace sensitive values with placeholders.
+  - type: input
+    id: version
+    attributes:
+      label: Mendicant version
+      description: Output of `mendicant admin status --json` helps.
+      placeholder: "0.1.0b1"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, PostgreSQL version.
+      placeholder: "Linux x86_64, Python 3.12, PostgreSQL 16 (fixture mode)"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what actually happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Steps to reproduce, ideally in fixture mode (`mendicant --fixture`).
+      placeholder: |
+        1. mendicant --fixture
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics or logs
+      description: Attach redacted output only. Run `mendicant admin export-diagnostics` for a redacted bundle.
+    validations:
+      required: false

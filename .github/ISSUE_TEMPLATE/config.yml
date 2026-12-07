@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+# PLACEHOLDER: replace [REPOSITORY_URL] with the canonical repository
+# URL once the maintainer confirms where Mendicant will be hosted.
+# Flagged for maintainer review in RELEASE_READINESS.md (P1).
+contact_links:
+  - name: Security vulnerability
+    url: "[REPOSITORY_URL]/security/advisories/new"
+    about: Do not file public issues for security problems. Report privately per SECURITY.md.
+  - name: Documentation
+    url: "[REPOSITORY_URL]/tree/main/docs/mendicant"
+    about: Setup, configuration, troubleshooting, backup, and known limitations.

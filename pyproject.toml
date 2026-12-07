@@ -1,0 +1,100 @@
+[build-system]
+# setuptools>=77 ships its own bdist_wheel; the separate wheel package
+# is not required (and breaks no-isolation builds where it is absent).
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mendicant"
+version = "0.1.0b1"
+description = "Mendicant: a provider-agnostic, multi-agent security research framework with persistent graph-based memory, evidence-driven reporting, human-in-the-loop governance, and a terminal-first operator experience"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mendicant Labs" }]
+keywords = ["penetration-testing", "red-team", "MCP", "security", "agentic-framework"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
+dependencies = [
+  "Pillow>=10.0.0",
+  "alembic>=1.13.0",
+  "asyncpg>=0.30.0",
+  "mcp>=2.3,<3",
+  "pydantic>=2.0",
+  "PyYAML>=6.0",
+  "rich>=13.7.0",
+  "SQLAlchemy[asyncio]>=2.0.0",
+  "textual>=1.0.0",
+  "xhtml2pdf>=0.2.28,<0.3",
+]
+
+[project.optional-dependencies]
+# The LiteLLM provider: Bedrock, Vertex AI, Azure and other providers by provider/model ID.
+litellm = ["litellm>=1.97.0,<1.106.0"]
+
+[project.urls]
+# Inherited source provenance (Mendicant is a Mitsu fork; MIT license and
+# attribution preserved in LICENSE and README).
+Homepage = "https://github.com/ARCANGEL0/Mitsu"
+Repository = "https://github.com/ARCANGEL0/Mitsu"
+Issues = "https://github.com/ARCANGEL0/Mitsu/issues"
+
+[project.scripts]
+mendicant = "mitsu.__main__:main"
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "fixture-scope"
+
+[tool.setuptools]
+packages = [
+  "mitsu",
+  "mitsu.agents",
+  "mitsu.armory",
+  "mitsu.config",
+  "mitsu.db",
+  "mitsu.pets",
+  "mitsu.providers",
+  "mitsu.search",
+  "mitsu.services",
+  "mitsu.tools",
+  "mitsu.tui",
+  "mitsu.tui.dialogs",
+  "mitsu.tui.widgets",
+  "mitsu.workspace",
+]
+
+[tool.setuptools.package-dir]
+"mitsu" = "."
+"mitsu.agents" = "agents"
+"mitsu.armory" = "armory"
+"mitsu.config" = "config"
+"mitsu.db" = "db"
+"mitsu.pets" = "pets"
+"mitsu.providers" = "providers"
+"mitsu.search" = "search"
+"mitsu.services" = "services"
+"mitsu.tools" = "tools"
+"mitsu.tui" = "tui"
+"mitsu.tui.dialogs" = "tui/dialogs"
+"mitsu.tui.widgets" = "tui/widgets"
+"mitsu.workspace" = "workspace"
+
+[tool.setuptools.package-data]
+# FR-10.01: inherited companion/branding art stays in the repository for
+# attribution but is excluded from the release package; only the runtime
+# theme and version file ship.
+mitsu = ["version.txt"]
+"mitsu.tui" = ["theme.tcss"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["__pycache__/*", "*.py[co]"]

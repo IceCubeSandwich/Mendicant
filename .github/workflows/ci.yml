@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install runtime and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest pytest-asyncio pgserver psutil build
+
+      - name: Supply-chain license gate (FR-10.06)
+        run: |
+          python3 scripts/supply_chain_inventory.py \
+            --allowlist docs/mendicant/supply-chain-allowlist.json \
+            > /dev/null
+
+      - name: Full test suite (unit, PostgreSQL integration, MCP fixture, PTY, appsec regression)
+        run: |
+          mkdir -p /tmp/mendicant-xdg-runtime
+          XDG_RUNTIME_DIR=/tmp/mendicant-xdg-runtime \
+            python -m pytest tests/ -q -ra --junitxml=/tmp/junit.xml
+
+      - name: Skipped is not passed (FR-10.04)
+        # The PTY job must not silently skip: any skipped testcase fails
+        # the build and prints the skip reasons.
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          tree = ET.parse("/tmp/junit.xml")
+          skipped = [
+              f"{tc.get('classname')}::{tc.get('name')}: "
+              + (tc.findtext("skipped") or "no reason")
+              for ts in tree.iter("testsuite")
+              for tc in ts.iter("testcase")
+              if tc.find("skipped") is not None
+          ]
+          if skipped:
+              print(f"{len(skipped)} test(s) skipped; skipped is not passed:")
+              print("\n".join(skipped))
+              sys.exit(1)
+          print("no skipped tests")
+          PY
+
+      - name: Upload junit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.python-version }}
+          path: /tmp/junit.xml
+          if-no-files-found: error
